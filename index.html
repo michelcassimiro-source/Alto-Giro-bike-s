@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diagnóstico e Orçamento Interativo — Oficina de Bicicletas</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --highlight: #f59e0b;
+      --border: #334155;
+      --chip-bg: #172554;
+      --chip-border: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(180deg, var(--bg) 0%, #020617 100%);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 20px 16px 12px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.35rem, 2.5vw, 2rem);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 16px 40px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .svg-wrap {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    svg#bikeSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .hotspot {
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .hotspot circle.hit {
+      fill: rgba(59, 130, 246, 0.22);
+      stroke: #60a5fa;
+      stroke-width: 2.2;
+    }
+
+    .hotspot:hover circle.hit,
+    .hotspot.active circle.hit {
+      fill: rgba(245, 158, 11, 0.38);
+      stroke: var(--highlight);
+      stroke-width: 3.2;
+    }
+
+    .hotspot.included-general circle.hit {
+      fill: rgba(34, 197, 94, 0.32);
+      stroke: var(--accent);
+      stroke-width: 2.8;
+    }
+
+    .hotspot text {
+      fill: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .quick-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 7px;
+    }
+
+    .part-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .part-btn .num {
+      background: var(--card-2);
+      color: #93c5fd;
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .part-btn:hover {
+      border-color: #60a5fa;
+    }
+
+    .part-btn.active {
+      background: #1d4ed8;
+      border-color: #93c5fd;
+      color: #fff;
+    }
+
+    .general-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(245, 158, 11, 0.1));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .general-box-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #bbf7d0;
+    }
+
+    .general-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .general-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .general-btn small {
+      display: block;
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-top: 2px;
+    }
+
+    .general-btn.active {
+      background: var(--accent);
+      color: #052e16;
+      border-color: #86efac;
+    }
+
+    .general-btn.active small {
+      color: #052e16;
+    }
+
+    .section-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin: 14px 0 6px;
+      display: block;
+    }
+
+    .symptoms-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .symptom-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .symptom-chip.selected {
+      background: var(--chip-bg);
+      border-color: var(--chip-border);
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .tier-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .tier-card.selected {
+      border-color: var(--accent);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .tier-card strong {
+      display: block;
+      font-size: 0.86rem;
+    }
+
+    .tier-card span {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input, textarea {
+      width: 100%;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .included-note {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px dashed rgba(34, 197, 94, 0.5);
+      font-size: 0.8rem;
+      color: #dcfce7;
+      display: none;
+    }
+
+    .included-note.visible {
+      display: block;
+    }
+
+    .photo-tip {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      font-size: 0.8rem;
+      color: #dbeafe;
+    }
+
+    pre#messagePreview {
+      margin: 10px 0 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-wa {
+      flex: 1 1 220px;
+      background: var(--accent);
+      color: #052e16;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .btn-wa:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn-copy {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #bbf7d0;
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Diagnóstico Interativo de Bicicleta</h1>
+    <p>Clique na parte da bike (ou em uma revisão geral), marque os sintomas e envie o orçamento pronto no WhatsApp.</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="panel-title">
+        <span>Mapa da Bicicleta</span>
+        <span class="badge" id="activeBadge">13 partes + 2 gerais</span>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="bikeSvg" viewBox="0 0 860 440" role="img" aria-label="Diagrama interativo de bicicleta">
+          <!-- Rodas -->
+          <circle cx="195" cy="300" r="108" fill="none" stroke="#475569" stroke-width="11" />
+          <circle cx="195" cy="300" r="92" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 6" />
+          <circle cx="665" cy="300" r="108" fill="none" stroke="#475569" stroke-width="11" />
+          <circle cx="665" cy="300" r="92" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 6" />
+
+          <!-- Quadro -->
+          <path d="M 355 152 L 560 152 L 665 300 L 420 300 L 355 152 Z" fill="none" stroke="#cbd5e1" stroke-width="11" stroke-linejoin="round" />
+          <line x1="420" y1="300" x2="345" y2="112" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" />
+          <!-- Garfo / Suspensão -->
+          <line x1="560" y1="152" x2="665" y2="300" stroke="#94a3b8" stroke-width="14" stroke-linecap="round" />
+          <!-- Cockpit -->
+          <line x1="560" y1="152" x2="545" y2="108" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" />
+          <path d="M 505 106 Q 550 96 592 110" fill="none" stroke="#f8fafc" stroke-width="9" stroke-linecap="round" />
+          <!-- Selim -->
+          <path d="M 308 110 Q 350 100 392 112" fill="none" stroke="#f8fafc" stroke-width="12" stroke-linecap="round" />
+          <!-- Cabos ilustrativos -->
+          <path d="M 550 112 Q 460 148 395 162" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 4" />
+          <path d="M 545 118 Q 480 205 420 296" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 4" />
+
+          <!-- Hotspots das 13 partes -->
+          <g class="hotspot" data-id="suspensao" transform="translate(614, 224)">
+            <circle class="hit" r="18" /><text>1</text>
+          </g>
+          <g class="hotspot" data-id="caixa_direcao" transform="translate(560, 152)">
+            <circle class="hit" r="18" /><text>2</text>
+          </g>
+          <g class="hotspot" data-id="freios" transform="translate(665, 250)">
+            <circle class="hit" r="18" /><text>3</text>
+          </g>
+          <g class="hotspot" data-id="transmissao" transform="translate(420, 300)">
+            <circle class="hit" r="18" /><text>4</text>
+          </g>
+          <g class="hotspot" data-id="macanetas_freio" transform="translate(515, 102)">
+            <circle class="hit" r="18" /><text>5</text>
+          </g>
+          <g class="hotspot" data-id="alavanca_marchas" transform="translate(585, 104)">
+            <circle class="hit" r="18" /><text>6</text>
+          </g>
+          <g class="hotspot" data-id="movimento_central" transform="translate(420, 338)">
+            <circle class="hit" r="18" /><text>7</text>
+          </g>
+          <g class="hotspot" data-id="cubos" transform="translate(195, 300)">
+            <circle class="hit" r="18" /><text>8</text>
+          </g>
+          <g class="hotspot" data-id="pneus_camaras" transform="translate(115, 232)">
+            <circle class="hit" r="18" /><text>9</text>
+          </g>
+          <g class="hotspot" data-id="raios_aros" transform="translate(242, 245)">
+            <circle class="hit" r="18" /><text>10</text>
+          </g>
+          <g class="hotspot" data-id="cockpit" transform="translate(548, 128)">
+            <circle class="hit" r="18" /><text>11</text>
+          </g>
+          <g class="hotspot" data-id="quadro" transform="translate(465, 210)">
+            <circle class="hit" r="18" /><text>12</text>
+          </g>
+          <g class="hotspot" data-id="selim_canote" transform="translate(348, 114)">
+            <circle class="hit" r="18" /><text>13</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="quick-grid" id="quickButtons"></div>
+
+      <div class="general-box">
+        <div class="general-box-title">Revisão Geral Completa</div>
+        <div class="general-buttons">
+          <button type="button" class="general-btn" data-id="geral_sem_suspensao">
+            14. Geral (Sem Suspensão)
+            <small>Destaca 12 partes (exclui suspensão)</small>
+          </button>
+          <button type="button" class="general-btn" data-id="geral_com_suspensao">
+            15. Geral (Com Suspensão)
+            <small>Destaca todas as 13 partes + 50h/100h</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span id="selectedTitle">1. Suspensão</span>
+        <span class="badge" id="selectedCategory">Componente</span>
+      </div>
+
+      <div class="included-note" id="includedNote"></div>
+
+      <span class="section-label">1. Sintomas ou pedido</span>
+      <div class="symptoms-grid" id="symptomsContainer"></div>
+
+      <span class="section-label">2. Nível de peça / serviço</span>
+      <div class="tiers-grid" id="tiersContainer"></div>
+
+      <span class="section-label">3. Dados da bike e contato</span>
+      <div class="form-grid">
+        <input type="text" id="clientName" placeholder="Seu nome" />
+        <input type="text" id="bikeModel" placeholder="Modelo / Aro (ex.: MTB 29, Speed)" />
+      </div>
+      <div style="margin-top: 8px;">
+        <textarea id="notes" placeholder="Observações extras (ex.: eixo boost, rotor 180mm, cabeamento interno)..."></textarea>
+      </div>
+
+      <div class="photo-tip">
+        Dica: após abrir o WhatsApp, anexe uma foto nítida da parte selecionada (câmbio, pinça, manetes ou suspensão) para agilizar a confirmação técnica.
+      </div>
+
+      <span class="section-label">4. Prévia da mensagem</span>
+      <pre id="messagePreview"></pre>
+
+      <div class="actions">
+        <a id="whatsappLink" class="btn-wa" href="#" target="_blank" rel="noopener noreferrer">
+          Enviar Orçamento no WhatsApp
+        </a>
+        <button type="button" class="btn-copy" id="copyBtn">Copiar texto</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Mensagem copiada!</div>
+
+  <script>
+    // Substitua pelo número da loja com DDI + DDD + número (somente dígitos)
+    const WHATSAPP_NUMBER = "5535999999999";
+
+    const PART_ORDER = [
+      "suspensao",
+      "caixa_direcao",
+      "freios",
+      "transmissao",
+      "macanetas_freio",
+      "alavanca_marchas",
+      "movimento_central",
+      "cubos",
+      "pneus_camaras",
+      "raios_aros",
+      "cockpit",
+      "quadro",
+      "selim_canote"
+    ];
+
+    const BIKE_PARTS = {
+      suspensao: {
+        num: "1",
+        title: "Suspensão",
+        category: "Componente",
+        symptoms: ["Perda de ar / afundando", "Trava não funciona", "Vazamento de óleo", "Estalo ou folga", "Revisão 50h / 100h"]
+      },
+      caixa_direcao: {
+        num: "2",
+        title: "Caixa de Direção",
+        category: "Componente",
+        symptoms: ["Folga no guidão", "Direção pesada / travando", "Estalos ao virar", "Troca de rolamentos"]
+      },
+      freios: {
+        num: "3",
+        title: "Freios",
+        category: "Componente",
+        symptoms: ["Chiado / raspando", "Falta de potência", "Disco torto", "Troca de pastilhas", "Sangria / fluido"]
+      },
+      transmissao: {
+        num: "4",
+        title: "Transmissão",
+        category: "Componente",
+        symptoms: ["Corrente pulando", "Desgaste de cassete/coroas", "Câmbio desalinhado", "Limpeza e lubrificação"]
+      },
+      macanetas_freio: {
+        num: "5",
+        title: "Maçanetas de Freios / Cabos e Conduítes",
+        category: "Comandos",
+        symptoms: ["Manete borrachudo", "Vazamento no manete", "Cabo/conduíte oxidado", "Ajuste de curso/alcance", "Troca do par"]
+      },
+      alavanca_marchas: {
+        num: "6",
+        title: "Alavanca de Marchas / Cabos e Conduítes",
+        category: "Comandos",
+        symptoms: ["Não sobe/desce marcha", "Cabo rompido", "Conduíte amassado", "Mola do shifter fraca", "Indexação completa"]
+      },
+      movimento_central: {
+        num: "7",
+        title: "Movimento Central",
+        category: "Componente",
+        symptoms: ["Estalo ao pedalar", "Folga no pedivela", "Giro travado", "Conversão / troca de padrão"]
+      },
+      cubos: {
+        num: "8",
+        title: "Cubos (Dianteiro e Traseiro)",
+        category: "Componente",
+        symptoms: ["Folga na roda", "Rolamento roncando", "Freehub falhando", "Revisão / regulagem"]
+      },
+      pneus_camaras: {
+        num: "9",
+        title: "Pneus e Câmaras de Ar",
+        category: "Rodas",
+        symptoms: ["Furo / rasgo", "Banda gasta", "Conversão tubeless", "Completar selante"]
+      },
+      raios_aros: {
+        num: "10",
+        title: "Raios e Aros",
+        category: "Rodas",
+        symptoms: ["Roda empenada", "Raio quebrado", "Tensão desigual", "Amassado no aro"]
+      },
+      cockpit: {
+        num: "11",
+        title: "Cockpit",
+        category: "Componente",
+        symptoms: ["Mesa desalinhada", "Troca de guidão", "Manoplas / fita gastas", "Ajuste de ergonomia"]
+      },
+      quadro: {
+        num: "12",
+        title: "Quadro",
+        category: "Componente",
+        symptoms: ["Gancheira torta", "Inspeção de trinca", "Buchas / pivôs (full)", "Proteção / plotagem"]
+      },
+      selim_canote: {
+        num: "13",
+        title: "Selim e Canote",
+        category: "Componente",
+        symptoms: ["Selim girando", "Canote descendo", "Canote retrátil lento", "Troca de conjunto"]
+      },
+      geral_sem_suspensao: {
+        num: "14",
+        title: "Geral (Sem Suspensão)",
+        category: "Revisão Geral Completa",
+        excludesSuspension: true,
+        symptoms: ["Revisão preventiva completa", "Limpeza e regulagem geral", "Pós-prova / trilha", "Preparação para venda"]
+      },
+      geral_com_suspensao: {
+        num: "15",
+        title: "Geral (Com Suspensão)",
+        category: "Revisão Geral Completa",
+        excludesSuspension: false,
+        symptoms: ["Revisão total + suspensão 50h/100h", "Troca de óleo e retentores", "Bike parada há tempo", "Check-up completo"]
+      }
+    };
+
+    const TIERS = [
+      { id: "revisao", name: "Revisão / Lubrificação", desc: "Ajuste, limpeza e mão de obra" },
+      { id: "entrada", name: "Peça de Entrada", desc: "Custo-benefício / reposição básica" },
+      { id: "oem", name: "Intermediária / OEM", desc: "Padrão original e durabilidade" },
+      { id: "upgrade", name: "Performance / Upgrade", desc: "Maior leveza e precisão" }
+    ];
+
+    const state = {
+      partId: "suspensao",
+      symptoms: new Set(),
+      tierId: "oem"
+    };
+
+    const quickButtonsEl = document.getElementById("quickButtons");
+    const symptomsContainerEl = document.getElementById("symptomsContainer");
+    const tiersContainerEl = document.getElementById("tiersContainer");
+    const selectedTitleEl = document.getElementById("selectedTitle");
+    const selectedCategoryEl = document.getElementById("selectedCategory");
+    const includedNoteEl = document.getElementById("includedNote");
+    const messagePreviewEl = document.getElementById("messagePreview");
+    const whatsappLinkEl = document.getElementById("whatsappLink");
+    const toastEl = document.getElementById("toast");
+
+    function getIncludedParts(partId) {
+      const part = BIKE_PARTS[partId];
+      if (!part || part.category !== "Revisão Geral Completa") return [];
+      const ids = part.excludesSuspension
+        ? PART_ORDER.filter((id) => id !== "suspensao")
+        : [...PART_ORDER];
+      return ids.map((id) => `${BIKE_PARTS[id].num}. ${BIKE_PARTS[id].title}`);
+    }
+
+    function renderQuickButtons() {
+      quickButtonsEl.innerHTML = "";
+      PART_ORDER.forEach((id) => {
+        const part = BIKE_PARTS[id];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "part-btn";
+        btn.dataset.id = id;
+        btn.innerHTML = `<span class="num">${part.num}</span><span>${part.title}</span>`;
+        btn.addEventListener("click", () => selectPart(id));
+        quickButtonsEl.appendChild(btn);
+      });
+    }
+
+    function renderTiers() {
+      tiersContainerEl.innerHTML = "";
+      TIERS.forEach((tier) => {
+        const card = document.createElement("div");
+        card.className = "tier-card" + (state.tierId === tier.id ? " selected" : "");
+        card.innerHTML = `<strong>${tier.name}</strong><span>${tier.desc}</span>`;
+        card.addEventListener("click", () => {
+          state.tierId = tier.id;
+          renderTiers();
+          updateMessage();
+        });
+        tiersContainerEl.appendChild(card);
+      });
+    }
+
+    function selectPart(id) {
+      if (!BIKE_PARTS[id]) return;
+      state.partId = id;
+      state.symptoms.clear();
+
+      const part = BIKE_PARTS[id];
+      selectedTitleEl.textContent = `${part.num}. ${part.title}`;
+      selectedCategoryEl.textContent = part.category;
+
+      // Atualiza destaques no SVG
+      const hotspots = document.querySelectorAll(".hotspot");
+      hotspots.forEach((g) => {
+        g.classList.remove("active", "included-general");
+      });
+
+      if (part.category === "Revisão Geral Completa") {
+        const excluded = part.excludesSuspension ? "suspensao" : null;
+        hotspots.forEach((g) => {
+          const gId = g.dataset.id;
+          if (gId !== excluded) {
+            g.classList.add("included-general");
+          }
+        });
+        const included = getIncludedParts(id);
+        includedNoteEl.textContent = `✅ Inclui (${included.length} partes): ${included.join(" • ")}`;
+        includedNoteEl.classList.add("visible");
+      } else {
+        const activeHotspot = document.querySelector(`.hotspot[data-id="${id}"]`);
+        if (activeHotspot) activeHotspot.classList.add("active");
+        includedNoteEl.classList.remove("visible");
+        includedNoteEl.textContent = "";
+      }
+
+      // Atualiza botões rápidos e gerais
+      document.querySelectorAll(".part-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.id === id);
+      });
+      document.querySelectorAll(".general-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.id === id);
+      });
+
+      // Renderiza sintomas da parte
+      symptomsContainerEl.innerHTML = "";
+      part.symptoms.forEach((sym) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "symptom-chip";
+        chip.textContent = sym;
+        chip.addEventListener("click", () => {
+          if (state.symptoms.has(sym)) {
+            state.symptoms.delete(sym);
+            chip.classList.remove("selected");
+          } else {
+            state.symptoms.add(sym);
+            chip.classList.add("selected");
+          }
+          updateMessage();
+        });
+        symptomsContainerEl.appendChild(chip);
+      });
+
+      updateMessage();
+    }
+
+    function buildMessage() {
+      const part = BIKE_PARTS[state.partId];
+      const tier = TIERS.find((t) => t.id === state.tierId) || TIERS[0];
+      const clientName = document.getElementById("clientName").value.trim() || "Não informado";
+      const bikeModel = document.getElementById("bikeModel").value.trim() || "Não informado";
+      const notes = document.getElementById("notes").value.trim();
+      const symptomsList = state.symptoms.size ? Array.from(state.symptoms).join(", ") : "A definir na oficina";
+
+      const lines = [
+        "🚴 *Solicitação de Orçamento — Oficina*",
+        `• *Cliente:* ${clientName}`,
+        `• *Bike:* ${bikeModel}`,
+        `• *Seleção:* ${part.num}. ${part.title}`,
+        `• *Sintomas/Pedido:* ${symptomsList}`,
+        `• *Nível:* ${tier.name}`
+      ];
+
+      if (part.category === "Revisão Geral Completa") {
+        const included = getIncludedParts(state.partId);
+        lines.push(`✅ Inclui: ${included.join(", ")}`);
+      }
+
+      if (notes) {
+        lines.push(`• *Obs.:* ${notes}`);
+      }
+
+      lines.push("• _Confirmação técnica sujeita à avaliação física (anexarei foto)._ ");
+      return lines.join("\n");
+    }
+
+    function updateMessage() {
+      const msg = buildMessage();
+      messagePreviewEl.textContent = msg;
+      const cleanNumber = WHATSAPP_NUMBER.replace(/\D/g, "");
+      whatsappLinkEl.href = `https://wa.me/${cleanNumber}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    document.querySelectorAll(".hotspot").forEach((g) => {
+      g.addEventListener("click", () => selectPart(g.dataset.id));
+    });
+
+    document.querySelectorAll(".general-btn").forEach((btn) => {
+      btn.addEventListener("click", () => selectPart(btn.dataset.id));
+    });
+
+    ["clientName", "bikeModel", "notes"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateMessage);
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const msg = buildMessage();
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast("Mensagem copiada!");
+      } catch {
+        showToast("Selecione e copie na prévia.");
+      }
+    });
+
+    renderQuickButtons();
+    renderTiers();
+    selectPart("suspensao");
+  </script>
+</body>
+</html>
