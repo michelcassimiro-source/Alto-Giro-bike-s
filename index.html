@@ -442,13 +442,13 @@
 
       <div class="svg-wrap">
         <svg id="bikeSvg" viewBox="0 0 860 440" role="img" aria-label="Diagrama interativo de bicicleta">
-          <!-- Rodas e aros -->
+          <!-- Rodas: eixos alinhados e aros concentricos -->
           <circle cx="195" cy="300" r="108" fill="none" stroke="#475569" stroke-width="11" />
           <circle cx="195" cy="300" r="92" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 6" />
           <circle cx="665" cy="300" r="108" fill="none" stroke="#475569" stroke-width="11" />
           <circle cx="665" cy="300" r="92" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 6" />
 
-          <!-- Raios -->
+          <!-- Raios das rodas -->
           <g fill="none" stroke="#475569" stroke-width="1.4" opacity="0.8">
             <g transform="translate(195 300)">
               <line x1="0" y1="-88" x2="0" y2="88" />
@@ -476,71 +476,74 @@
             </g>
           </g>
 
-          <!-- Discos de freio -->
-          <circle cx="195" cy="300" r="35" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="2 4" />
-          <circle cx="665" cy="300" r="35" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="2 4" />
+          <!-- Rotores de freio -->
+          <circle cx="195" cy="300" r="34" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="2 4" />
+          <circle cx="665" cy="300" r="34" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="2 4" />
 
-          <!-- Area e tubos do triangulo traseiro: seat stays e chain stays chegam ao eixo -->
-          <path d="M 355 152 L 195 300 L 420 300 Z" fill="rgba(148, 163, 184, 0.08)" stroke="none" />
+          <!-- Quadro MTB: triangulo principal e traseiro fechado -->
           <g fill="none" stroke="#cbd5e1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M 355 152 L 560 152 L 420 300 Z" />
-            <path d="M 355 152 L 195 300 L 420 300 Z" stroke="#f8fafc" stroke-width="12" />
+            <path d="M 355 165 L 597 148 L 610 185 L 410 320 Z" />
+            <path d="M 355 165 L 195 300 L 410 320 Z" />
           </g>
-          <!-- Caixa de direcao e garfo -->
-          <line x1="560" y1="145" x2="560" y2="169" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round" />
-          <line x1="560" y1="158" x2="665" y2="300" stroke="#94a3b8" stroke-width="14" stroke-linecap="round" />
 
-          <!-- Canote, selim e cockpit -->
-          <line x1="355" y1="152" x2="339" y2="115" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round" />
-          <path d="M 297 109 Q 339 99 381 111" fill="none" stroke="#f8fafc" stroke-width="12" stroke-linecap="round" />
-          <line x1="560" y1="152" x2="545" y2="108" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" />
-          <path d="M 505 106 Q 550 96 592 110" fill="none" stroke="#f8fafc" stroke-width="9" stroke-linecap="round" />
+          <!-- Caixa de direcao e suspensao dianteira -->
+          <line x1="597" y1="148" x2="610" y2="185" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round" />
+          <line x1="610" y1="185" x2="665" y2="300" stroke="#94a3b8" stroke-width="15" stroke-linecap="round" />
 
-          <!-- Transmissao traseira, corrente, pedivela e pedais -->
+          <!-- Canote alinhado ao tubo do selim, movimento central e selim -->
+          <line x1="355" y1="165" x2="337" y2="113" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round" />
+          <path d="M 295 109 Q 337 99 379 111" fill="none" stroke="#f8fafc" stroke-width="12" stroke-linecap="round" />
+
+          <!-- Cockpit: mesa, guidão, manetes e alavancas -->
+          <line x1="597" y1="148" x2="585" y2="109" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" />
+          <path d="M 545 109 Q 585 98 628 111" fill="none" stroke="#f8fafc" stroke-width="9" stroke-linecap="round" />
+          <path d="M 555 110 L 558 122 M 615 110 L 612 122" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Transmissao: cassete no cubo traseiro, corrente e pedivela no movimento central -->
           <g fill="none" stroke="#94a3b8" stroke-width="2.5">
             <circle cx="205" cy="300" r="17" />
             <circle cx="205" cy="300" r="12" />
             <circle cx="205" cy="300" r="7" />
-            <path d="M 207 283 L 412 276 A 25 25 0 0 1 412 324 L 207 317 A 17 17 0 0 1 207 283 Z" stroke="#f59e0b" stroke-width="3" />
-            <circle cx="420" cy="300" r="25" stroke="#cbd5e1" stroke-width="3" />
-            <circle cx="420" cy="300" r="8" stroke="#cbd5e1" stroke-width="3" />
-            <path d="M 420 300 L 449 329 M 420 300 L 392 272" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" />
-            <path d="M 441 336 L 460 322 M 383 279 L 401 263" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
-            <path d="M 207 313 L 222 322 L 224 342 L 209 335" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" />
-            <circle cx="222" cy="322" r="5" fill="#0b1220" />
-            <circle cx="224" cy="342" r="5" fill="#0b1220" />
+            <circle cx="410" cy="320" r="25" stroke="#cbd5e1" stroke-width="3" />
+            <circle cx="410" cy="320" r="8" stroke="#cbd5e1" stroke-width="3" />
+            <path d="M 207 283 L 389 296 M 389 344 L 229 343 L 218 324 L 207 317" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 410 320 L 440 350 M 410 320 L 380 290" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" />
+            <path d="M 432 357 L 451 342 M 371 297 L 390 281" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
+            <path d="M 207 313 L 218 324 L 229 343 L 216 350" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" />
+            <circle cx="218" cy="324" r="5" fill="#0b1220" />
+            <circle cx="229" cy="343" r="5" fill="#0b1220" />
           </g>
 
-          <!-- Cubos sobre os raios e pontes dos freios -->
+          <!-- Cubos, eixos e pinças de freio -->
           <circle cx="195" cy="300" r="9" fill="#0b1220" stroke="#cbd5e1" stroke-width="3" />
           <circle cx="665" cy="300" r="9" fill="#0b1220" stroke="#cbd5e1" stroke-width="3" />
           <path d="M 224 249 L 238 253 L 233 266 L 219 262 Z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="2" />
           <path d="M 638 249 L 652 253 L 647 266 L 633 262 Z" fill="#94a3b8" stroke="#cbd5e1" stroke-width="2" />
 
-          <!-- Cabos ilustrativos -->
-          <path d="M 550 112 Q 460 148 395 162" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 4" />
-          <path d="M 545 118 Q 480 205 420 296" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 4" />
+          <!-- Cabos ilustrativos conectando comandos e freios -->
+          <path d="M 615 115 Q 650 145 645 250" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 4" />
+          <path d="M 555 115 Q 500 165 365 183 Q 280 202 230 254" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="6 4" />
 
           <!-- Hotspots das 13 partes -->
-          <g class="hotspot" data-id="suspensao" transform="translate(614, 224)">
+          <g class="hotspot" data-id="suspensao" transform="translate(635, 235)">
             <circle class="hit" r="18" /><text>1</text>
           </g>
-          <g class="hotspot" data-id="caixa_direcao" transform="translate(560, 152)">
+          <g class="hotspot" data-id="caixa_direcao" transform="translate(604, 164)">
             <circle class="hit" r="18" /><text>2</text>
           </g>
-          <g class="hotspot" data-id="freios" transform="translate(665, 250)">
+          <g class="hotspot" data-id="freios" transform="translate(640, 270)">
             <circle class="hit" r="18" /><text>3</text>
           </g>
-          <g class="hotspot" data-id="transmissao" transform="translate(270, 268)">
+          <g class="hotspot" data-id="transmissao" transform="translate(278, 282)">
             <circle class="hit" r="18" /><text>4</text>
           </g>
-          <g class="hotspot" data-id="macanetas_freio" transform="translate(515, 102)">
+          <g class="hotspot" data-id="macanetas_freio" transform="translate(555, 104)">
             <circle class="hit" r="18" /><text>5</text>
           </g>
-          <g class="hotspot" data-id="alavanca_marchas" transform="translate(585, 104)">
+          <g class="hotspot" data-id="alavanca_marchas" transform="translate(616, 104)">
             <circle class="hit" r="18" /><text>6</text>
           </g>
-          <g class="hotspot" data-id="movimento_central" transform="translate(420, 338)">
+          <g class="hotspot" data-id="movimento_central" transform="translate(410, 355)">
             <circle class="hit" r="18" /><text>7</text>
           </g>
           <g class="hotspot" data-id="cubos" transform="translate(195, 300)">
@@ -549,16 +552,16 @@
           <g class="hotspot" data-id="pneus_camaras" transform="translate(115, 232)">
             <circle class="hit" r="18" /><text>9</text>
           </g>
-          <g class="hotspot" data-id="raios_aros" transform="translate(195, 382)">
+          <g class="hotspot" data-id="raios_aros" transform="translate(195, 385)">
             <circle class="hit" r="18" /><text>10</text>
           </g>
-          <g class="hotspot" data-id="cockpit" transform="translate(548, 128)">
+          <g class="hotspot" data-id="cockpit" transform="translate(585, 130)">
             <circle class="hit" r="18" /><text>11</text>
           </g>
-          <g class="hotspot" data-id="quadro" transform="translate(465, 210)">
+          <g class="hotspot" data-id="quadro" transform="translate(490, 235)">
             <circle class="hit" r="18" /><text>12</text>
           </g>
-          <g class="hotspot" data-id="selim_canote" transform="translate(339, 114)">
+          <g class="hotspot" data-id="selim_canote" transform="translate(337, 113)">
             <circle class="hit" r="18" /><text>13</text>
           </g>
         </svg>
