@@ -597,7 +597,7 @@
 
       <span class="section-label">3. Dados da bike e contato</span>
       <div class="form-grid">
-        <input type="text" id="clientName" placeholder="Seu nome" />
+        <input type="text" id="clientName" placeholder="Nome do cliente (obrigatório)" required />
         <input type="text" id="bikeModel" placeholder="Modelo / Aro (ex.: MTB 29, Speed)" />
       </div>
       <div style="margin-top: 8px;">
@@ -759,6 +759,7 @@
     const messagePreviewEl = document.getElementById("messagePreview");
     const whatsappLinkEl = document.getElementById("whatsappLink");
     const toastEl = document.getElementById("toast");
+    const clientNameEl = document.getElementById("clientName");
 
     function getIncludedParts(partId) {
       const part = BIKE_PARTS[partId];
@@ -892,6 +893,12 @@
       return lines.join("\n");
     }
 
+    function validateClientName() {
+      const hasName = clientNameEl.value.trim().length > 0;
+      clientNameEl.setCustomValidity(hasName ? "" : "Informe o nome do cliente para continuar.");
+      return clientNameEl.reportValidity();
+    }
+
     function updateMessage() {
       const msg = buildMessage();
       messagePreviewEl.textContent = msg;
@@ -913,11 +920,20 @@
       btn.addEventListener("click", () => selectPart(btn.dataset.id));
     });
 
-    ["clientName", "bikeModel", "notes"].forEach((id) => {
+    clientNameEl.addEventListener("input", () => {
+      clientNameEl.setCustomValidity("");
+      updateMessage();
+    });
+    ["bikeModel", "notes"].forEach((id) => {
       document.getElementById(id).addEventListener("input", updateMessage);
     });
 
+    whatsappLinkEl.addEventListener("click", (event) => {
+      if (!validateClientName()) event.preventDefault();
+    });
+
     document.getElementById("copyBtn").addEventListener("click", async () => {
+      if (!validateClientName()) return;
       const msg = buildMessage();
       try {
         await navigator.clipboard.writeText(msg);
